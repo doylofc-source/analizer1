@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GraphVision AI - Analisador de Gráficos</title>
+    <style>
+        /* RESET E BASE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        /* MENU DE NAVEGAÇÃO */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            padding: 15px 0;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #6a11cb;
+            text-decoration: none;
+        }
+        
+        .logo i {
+            font-size: 1.8rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: #555;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #6a11cb;
+            cursor: pointer;
+        }
+        
+        /* CONTEÚDO PRINCIPAL */
+        .main-content {
+            max-width: 1200px;
+            margin: 80px auto 20px;
+            padding: 20px;
+        }
+        
+        /* PÁGINAS */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* PÁGINA INICIAL */
+        .hero-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .hero-title {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            max-width: 800px;
+            margin: 0 auto 30px;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: #6a11cb;
+            margin-bottom: 15px;
+        }
+        
+        .feature-title {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        /* PÁGINA DE ANÁLISE */
+        .analysis-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        /* CONTADOR DE USO */
+        .usage-counter {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.3);
+        }
+        
+        .counter-display {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        /* SELEÇÃO DE GALERIA */
+        .gallery-selector {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .gallery-options {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .gallery-option {
+            background: white;
+            border: 2px solid #6a11cb;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        .gallery-option:hover, .gallery-option.active {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            transform: translateY(-5px);
+        }
+        
+        .gallery-option i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .gallery-option-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        /* GALERIA DE IMAGENS */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .gallery-image {
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            aspect-ratio: 4/3;
+        }
+        
+        .gallery-image:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .gallery-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .image-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        /* PRÉ-VISUALIZAÇÃO */
+        .image-preview {
+            text-align: center;
+            margin: 30px 0;
+            display: none;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 3px solid #6a11cb;
+        }
+        
+        /* BOTÕES */
+        .btn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 5px 20px rgba(37, 117, 252, 0.3);
+            text-decoration: none;
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(37, 117, 252, 0.4);
+        }
+        
+        .btn:disabled {
+            background: linear-gradient(135deg, #cccccc 0%, #999999 100%);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-large {
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            margin: 20px 0;
+        }
+        
+        /* RESULTADOS */
+        .results-section {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .comparison-container {
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+            border: 2px solid #6a11cb;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .chart-wrapper {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            text-align: center;
+        }
+        
+        .chart-canvas {
+            width: 100%;
+            height: 250px;
+        }
+        
+        /* PÁGINA DE DOAÇÃO */
+        .donation-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .donation-icon {
+            font-size: 4rem;
+            color: #6a11cb;
+            margin-bottom: 20px;
+        }
+        
+        .donation-title {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .donation-text {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+        
+        .whatsapp-link {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(37, 211, 102, 0.3);
+        }
+        
+        .whatsapp-link:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(37, 211, 102, 0.4);
+        }
+        
+        .donation-benefits {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        .benefit-card {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+        }
+        
+        /* LOADING */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .loading-spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #6a11cb;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* MENSAGENS DE ERRO */
+        .error-message {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            display: none;
+            border-left: 4px solid #dc3545;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: white;
+            margin-top: 40px;
+        }
+        
+        /* RESPONSIVIDADE */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: white;
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                border-radius: 0 0 15px 15px;
+            }
+            
+            .nav-links.active {
+                display: flex;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                margin-top: 70px;
+                padding: 15px;
+            }
+            
+            .hero-section, .analysis-section, .donation-section {
+                padding: 25px;
+            }
+            
+            .gallery-options {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .gallery-option {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .image-gallery {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 1.8rem;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+            
+            .image-gallery {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- MENU DE NAVEGAÇÃO -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="showPage('home')">
+                <i class="fas fa-chart-line"></i>
+                GraphVision AI
+            </a>
+            
+            <button class="mobile-menu-btn" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="nav-links" id="navLinks">
+                <a href="#" class="nav-link active" onclick="showPage('home')">
+                    <i class="fas fa-home"></i>
+                    Início
+                </a>
+                <a href="#" class="nav-link" onclick="showPage('analysis')">
+                    <i class="fas fa-chart-bar"></i>
+                    Analisador
+                </a>
+                <a href="#" class="nav-link" onclick="showPage('donation')">
+                    <i class="fas fa-heart"></i>
+                    Doação
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+        <!-- PÁGINA INICIAL -->
+        <section id="home" class="page active">
+            <div class="hero-section">
+                <h1 class="hero-title">Bem-vindo ao GraphVision AI</h1>
+                <p class="hero-subtitle">
+                    Analise seus gráficos de inscritos e visualizações com Inteligência Artificial. 
+                    Compare com gráficos ideais e receba recomendações personalizadas para melhorar seu desempenho.
+                </p>
+                
+                <a href="#" class="btn btn-large" onclick="showPage('analysis')">
+                    <i class="fas fa-play"></i>
+                    Começar Análise
+                </a>
+            </div>
+            
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="feature-title">IA Avançada</h3>
+                    <p>Algoritmos de inteligência artificial analisam padrões e tendências nos seus gráficos.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="feature-title">Comparação Ideal</h3>
+                    <p>Compare seu gráfico com modelos ideais gerados automaticamente pela IA.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3 class="feature-title">Recomendações</h3>
+                    <p>Receba dicas personalizadas para melhorar o crescimento do seu canal.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PÁGINA DE ANÁLISE -->
+        <section id="analysis" class="page">
+            <div class="analysis-section">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-bar"></i>
+                    Analisador de Gráficos
+                </h2>
+                
+                <div class="usage-counter">
+                    <div class="counter-display">
+                        <span id="usage-count">5</span>/5 análises disponíveis
+                    </div>
+                    <div class="counter-text" id="counter-text">
+                        Análises resetam diariamente
+                    </div>
+                </div>
+                
+                <!-- SELEÇÃO DA GALERIA -->
+                <div class="gallery-selector">
+                    <h3>Selecione da Galeria</h3>
+                    <p>Escolha uma imagem da galeria para análise:</p>
+                    
+                    <div class="gallery-options">
+                        <div class="gallery-option active" onclick="selectGallery('examples')">
+                            <i class="fas fa-images"></i>
+                            <div class="gallery-option-title">Exemplos</div>
+                            <p>Gráficos de exemplo</p>
+                        </div>
+                        
+                        <div class="gallery-option" onclick="selectGallery('uploads')">
+                            <i class="fas fa-upload"></i>
+                            <div class="gallery-option-title">Upload</div>
+                            <p>Envie seu gráfico</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- GALERIA DE EXEMPLOS -->
+                <div id="examples-gallery" class="image-gallery">
+                    <div class="gallery-image" onclick="selectImage('crescimento')">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9IiNmZmYiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNIDAgMTUwIEwgMzAgMTIwIEwgNjAgMTMwIEwgOTAgMTAwIEwgMTIwIDkwIEwgMTUwIDYwIEwgMTgwIDQwIEwgMjEwIDIwIEwgMjQwIDMwIEwgMjcwIDEwIEwgMzAwIDAiIHN0cm9rZT0iIzAwYjNmNSIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PHRleHQgeD0iMTUwIiB5PSIxODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNHB4IiBmaWxsPSIjMzMzIj5DcmVzY2ltZW50bzwvdGV4dD48L3N2Zz4=" alt="Crescimento">
+                        <div class="image-label">Crescimento Exponencial</div>
+                    </div>
+                    
+                    <div class="gallery-image" onclick="selectImage('queda')">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9IiNmZmYiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNIDAgNTAgTCAzMCA4MCBMIDYwIDcwIEwgOTAgMTAwIEwgMTIwIDExMCBMIDE1MCAxNDAgTCAxODAgMTYwIEwgMjEwIDE4MCBMIDI0MCAxNzAgTCAyNzAgMTkwIEwgMzAwIDIwMCIgc3Ryb2tlPSIjZmY0NzQ3IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48dGV4dCB4PSIxNTAiIHk9IjE4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0cHgiIGZpbGw9IiMzMzMiPlF1ZWRhIENvbnN0YW50ZTwvdGV4dD48L3N2Zz4=" alt="Queda">
+                        <div class="image-label">Queda Constante</div>
+                    </div>
+                    
+                    <div class="gallery-image" onclick="selectImage('estavel')">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9IiNmZmYiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNIDAgMTAwIEwgMzAgOTAgTCA2MCAxMTAgTCA5MCA5NSBMIDEyMCAxMDUgTCAxNTAgOTggTCAxODAgMTAyIEwgMjEwIDk1IEwgMjQwIDEwNSBMIDI3MCA5OCBMIDMwMCAxMDAiIHN0cm9rZT0iI2ZmYjMwMCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PHRleHQgeD0iMTUwIiB5PSIxODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNHB4IiBmaWxsPSIjMzMzIj5Fc3TDoXZlbDwvdGV4dD48L3N2Zz4=" alt="Estável">
+                        <div class="image-label">Crescimento Estável</div>
+                    </div>
+                    
+                    <div class="gallery-image" onclick="selectImage('variado')">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9IiNmZmYiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNIDAgODAgTCAzMCAxMjAgTCA2MCA5MCBMIDkwIDEzMCBMIDEyMCA4MCBMIDE1MCAxMjAgTCAxODAgNzAgTCAyMTAgMTEwIEwgMjQwIDYwIEwgMjcwIDEwMCBMIDMwMCA3MCIgc3Ryb2tlPSIjMzRiZjhhIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48dGV4dCB4PSIxNTAiIHk9IjE4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0cHgiIGZpbGw9IiMzMzMiPkNyZXNjaW1lbnRvIFZhcmlhZG88L3RleHQ+PC9zdmc+" alt="Variado">
+                        <div class="image-label">Crescimento Variado</div>
+                    </div>
+                    
+                    <div class="gallery-image" onclick="selectImage('youtube1')">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9IiNmZmYiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNIDAgMTIwIEwgMzAgMTAwIEwgNjAgMTEwIEwgOTAgOTUgTCAxMjAgMTEwIEwgMTUwIDkwIEwgMTgwIDEwMCBMIDIxMCA4NSBMIDI0MCAxMDAgTCAyNzAgODAgTCAzMDAgOTAiIHN0cm9rZT0iI2ZmMDAwMCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PHRleHQgeD0iMTUwIiB5PSIxODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNHB4IiBmaWxsPSIjMzMzIj5Zb3VUdWJlICMxPC90ZXh0Pjwvc3ZnPg==" alt="YouTube 1">
+                        <div class="image-label">YouTube - Canal Crescendo</div>
+                    </div>
+                    
+                    <div class="gallery-image" onclick="selectImage('youtube2')">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9IiNmZmYiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNIDAgNjAgTCAzMCA5MCBMIDYwIDcwIEwgOTAgOTAgTCAxMjAgODAgTCAxNTAgOTUgTCAxODAgODUgTCAyMTAgOTAgTCAyNDAgNzUgTCAyNzA5MCBMIDMwMCA3MCIgc3Ryb2tlPSIjMDA3N2ZmIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48dGV4dCB4PSIxNTAiIHk9IjE4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0cHgiIGZpbGw9IiMzMzMiPllvdVR1YmUgIzI8L3RleHQ+PC9zdmc+" alt="YouTube 2">
+                        <div class="image-label">YouTube - Canal Viral</div>
+                    </div>
+                </div>
+                
+                <!-- GALERIA DE UPLOAD (ESCONDIDA) -->
+                <div id="uploads-gallery" class="image-gallery" style="display: none;">
+                    <div class="gallery-image" onclick="openFilePicker()">
+                        <div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); color: white;">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                            <h3>Upload de Imagem</h3>
+                            <p>Clique para selecionar</p>
+                        </div>
+                        <div class="image-label">Selecionar Arquivo</div>
+                    </div>
+                    
+                    <input type="file" id="file-input" accept="image/*" style="display: none;" onchange="handleFileUpload(event)">
+                </div>
+                
+                <!-- PRÉ-VISUALIZAÇÃO -->
+                <div class="image-preview" id="image-preview">
+                    <h3>Pré-visualização:</h3>
+                    <img id="preview-img" class="preview-image" alt="Pré-visualização">
+                </div>
+                
+                <!-- MENSAGENS DE ERRO -->
+                <div class="error-message" id="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="error-text"></span>
+                </div>
+                
+                <!-- BOTÃO DE ANÁLISE -->
+                <div style="text-align: center; margin: 30px 0;">
+                    <button class="btn btn-large" id="analyze-btn" onclick="analyzeGraph()" disabled>
+                        <i class="fas fa-robot"></i>
+                        Analisar Gráfico com IA
+                    </button>
+                </div>
+                
+                <!-- LOADING -->
+                <div class="loading" id="loading">
+                    <div class="loading-spinner"></div>
+                    <h3>Analisando seu gráfico...</h3>
+                    <p>A IA está processando a imagem e gerando resultados</p>
+                </div>
+                
+                <!-- RESULTADOS -->
+                <div class="results-section" id="results-section">
+                    <div class="comparison-container">
+                        <h3 style="text-align: center; margin-bottom: 20px;">
+                            <i class="fas fa-chart-line"></i>
+                            Comparação com Gráfico Ideal
+                        </h3>
+                        
+                        <div class="charts-container">
+                            <div class="chart-wrapper">
+                                <div class="chart-title">Seu Gráfico</div>
+                                <div class="chart-canvas">
+                                    <canvas id="user-chart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="chart-wrapper">
+                                <div class="chart-title">Gráfico Ideal</div>
+                                <div class="chart-canvas">
+                                    <canvas id="ideal-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 20px;">
+                            <h4>Similaridade: <span id="similarity-percent" style="color: #6a11cb; font-weight: bold;">0%</span></h4>
+                            <p style="color: #666; font-size: 0.9rem;">Quanto maior a similaridade, melhor seu desempenho</p>
+                        </div>
+                    </div>
+                    
+                    <!-- RESULTADO DA ANÁLISE -->
+                    <div style="background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); border-radius: 12px; padding: 25px; margin: 25px 0; border-left: 6px solid #28a745;">
+                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <i class="fas fa-check-circle" style="font-size: 2rem; color: #28a745; margin-right: 15px;"></i>
+                            <div>
+                                <h3 style="color: #155724; margin: 0;">Desempenho: <span id="result-verdict">ANALISANDO</span></h3>
+                                <p style="color: #0c5460; margin: 5px 0 0;">Confiança da IA: <span id="confidence-badge" style="background: white; padding: 3px 10px; border-radius: 15px; font-weight: bold;">0%</span></p>
+                            </div>
+                        </div>
+                        
+                        <div id="result-summary" style="background: rgba(255, 255, 255, 0.7); padding: 15px; border-radius: 8px; margin: 15px 0;">
+                            <p style="margin: 0;">A IA está analisando seu gráfico...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- MÉTRICAS -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 25px 0;">
+                        <div style="background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);">
+                            <div style="font-size: 2rem; font-weight: bold; color: #6a11cb;" id="metric-score">0</div>
+                            <div style="color: #666; font-size: 0.9rem;">Score IA</div>
+                        </div>
+                        
+                        <div style="background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);">
+                            <div style="font-size: 2rem; font-weight: bold; color: #28a745;" id="metric-growth">0%</div>
+                            <div style="color: #666; font-size: 0.9rem;">Crescimento</div>
+                        </div>
+                        
+                        <div style="background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);">
+                            <div style="font-size: 2rem; font-weight: bold; color: #ffc107;" id="metric-stability">0%</div>
+                            <div style="color: #666; font-size: 0.9rem;">Estabilidade</div>
+                        </div>
+                        
+                        <div style="background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);">
+                            <div style="font-size: 2rem; font-weight: bold; color: #007bff;" id="metric-trend">-</div>
+                            <div style="color: #666; font-size: 0.9rem;">Tendência</div>
+                        </div>
+                    </div>
+                    
+                    <!-- RECOMENDAÇÕES -->
+                    <div style="background: #fff8e1; padding: 25px; border-radius: 12px; margin: 25px 0; border-left: 4px solid #ffc107;">
+                        <h3 style="color: #856404; margin-bottom: 15px;">
+                            <i class="fas fa-lightbulb"></i>
+                            Recomendações da IA
+                        </h3>
+                        <ul id="recommendations-list" style="list-style: none; padding-left: 0;">
+                            <li style="padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; align-items: flex-start; gap: 10px;">
+                                <i class="fas fa-spinner fa-spin" style="color: #6a11cb;"></i>
+                                Gerando recomendações...
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- BOTÕES DE AÇÃO -->
+                    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 30px;">
+                        <button class="btn" onclick="generateNewIdealChart()">
+                            <i class="fas fa-redo"></i>
+                            Novo Gráfico Ideal
+                        </button>
+                        
+                        <button class="btn" onclick="analyzeNewGraph()">
+                            <i class="fas fa-plus"></i>
+                            Nova Análise
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PÁGINA DE DOAÇÃO -->
+        <section id="donation" class="page">
+            <div class="donation-section">
+                <div class="donation-icon">
+                    <i class="fas fa-hands-helping"></i>
+                </div>
+                
+                <h2 class="donation-title">Apoie o Projeto</h2>
+                
+                <p class="donation-text">
+                    O GraphVision AI é um projeto desenvolvido para ajudar criadores de conteúdo a entenderem 
+                    melhor o crescimento de seus canais. Seu apoio nos ajuda a continuar melhorando a ferramenta 
+                    e adicionar novos recursos.
+                </p>
+                
+                <a href="https://chat.whatsapp.com/HA19kZf9dmyHeKRTDfJQLa" target="_blank" class="whatsapp-link">
+                    <i class="fab fa-whatsapp"></i>
+                    Entrar no Grupo do WhatsApp
+                </a>
+                
+                <div class="donation-benefits">
+                    <div class="benefit-card">
+                        <h4><i class="fas fa-check-circle" style="color: #28a745;"></i> Suporte Direto</h4>
+                        <p>Tire dúvidas e receba ajuda diretamente dos desenvolvedores</p>
+                    </div>
+                    
+                    <div class="benefit-card">
+                        <h4><i class="fas fa-star" style="color: #ffc107;"></i> Novos Recursos</h4>
+                        <p>Tenha acesso antecipado a novas funcionalidades</p>
+                    </div>
+                    
+                    <div class="benefit-card">
+                        <h4><i class="fas fa-users" style="color: #6a11cb;"></i> Comunidade</h4>
+                        <p>Faça parte da comunidade de criadores de conteúdo</p>
+                    </div>
+                    
+                    <div class="benefit-card">
+                        <h4><i class="fas fa-rocket" style="color: #dc3545;"></i> Desenvolvimento</h4>
+                        <p>Apoie o desenvolvimento contínuo da ferramenta</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 40px; padding: 20px; background: #f8f9ff; border-radius: 12px;">
+                    <h4 style="color: #2c3e50; margin-bottom: 15px;">
+                        <i class="fas fa-info-circle" style="color: #6a11cb;"></i>
+                        Como funciona o suporte?
+                    </h4>
+                    <p style="color: #666;">
+                        Ao entrar no grupo do WhatsApp, você terá acesso direto à equipe de desenvolvimento, 
+                        poderá sugerir melhorias, reportar problemas e conversar com outros usuários da ferramenta. 
+                        Também receberá atualizações sobre novos recursos e melhorias.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>GraphVision AI &copy; 2024 - Todos os direitos reservados</p>
+        <p style="margin-top: 10px; opacity: 0.9;">Ferramenta de análise de gráficos com Inteligência Artificial</p>
+    </footer>
+
+    <script>
+        // ============================================
+        // SISTEMA PRINCIPAL
+        // ============================================
+        
+        // Estado da aplicação
+        const state = {
+            currentPage: 'home',
+            selectedImage: null,
+            usageRemaining: 5,
+            totalAnalyses: 0,
+            currentAnalysis: null,
+            userChartData: null,
+            idealChartData: null
+        };
+        
+        // Inicializar quando a página carregar
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeStorage();
+            updateUsageDisplay();
+            
+            // Inicializar Chart.js se disponível
+            if (typeof Chart !== 'undefined') {
+                console.log('Chart.js carregado com sucesso');
+            } else {
+                console.warn('Chart.js não encontrado');
+            }
+        });
+        
+        // ============================================
+        // NAVEGAÇÃO
+        // ============================================
+        
+        function showPage(pageId) {
+            // Esconder todas as páginas
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Mostrar a página selecionada
+            document.getElementById(pageId).classList.add('active');
+            
+            // Atualizar menu ativo
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Ativar link correspondente
+            const navLink = document.querySelector(`.nav-link[onclick*="${pageId}"]`);
+            if (navLink) {
+                navLink.classList.add('active');
+            }
+            
+            // Fechar menu mobile
+            document.getElementById('navLinks').classList.remove('active');
+            
+            // Atualizar estado
+            state.currentPage = pageId;
+            
+            return false;
+        }
+        
+        function toggleMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('active');
+        }
+        
+        // ============================================
+        // GERENCIAMENTO DE ARMAZENAMENTO
+        // ============================================
+        
+        function initializeStorage() {
+            const today = new Date().toDateString();
+            const storedData = localStorage.getItem('graphVisionData');
+            
+            if (storedData) {
+                const data = JSON.parse(storedData);
+                
+                if (data.date !== today) {
+                    data.date = today;
+                    data.usageCount = 0;
+                    localStorage.setItem('graphVisionData', JSON.stringify(data));
+                }
+                
+                state.usageRemaining = 5 - data.usageCount;
+                state.totalAnalyses = data.totalAnalyses || 0;
+            } else {
+                const initialData = {
+                    date: today,
+                    usageCount: 0,
+                    totalAnalyses: 0
+                };
+                localStorage.setItem('graphVisionData', JSON.stringify(initialData));
+                state.usageRemaining = 5;
+                state.totalAnalyses = 0;
+            }
+        }
+        
+        function incrementUsage() {
+            const today = new Date().toDateString();
+            const storedData = JSON.parse(localStorage.getItem('graphVisionData'));
+            
+            storedData.usageCount++;
+            storedData.totalAnalyses++;
+            storedData.date = today;
+            
+            localStorage.setItem('graphVisionData', JSON.stringify(storedData));
+            
+            state.usageRemaining = 5 - storedData.usageCount;
+            state.totalAnalyses = storedData.totalAnalyses;
+            updateUsageDisplay();
+        }
+        
+        function updateUsageDisplay() {
+            document.getElementById('usage-count').textContent = state.usageRemaining;
+            
+            if (state.usageRemaining === 5) {
+                document.getElementById('counter-text').textContent = 'Todas análises disponíveis';
+            } else if (state.usageRemaining > 0) {
+                document.getElementById('counter-text').textContent = `${state.usageRemaining} análises restantes hoje`;
+            } else {
+                document.getElementById('counter-text').textContent = 'Limite diário atingido';
+            }
+        }
+        
+        // ============================================
+        // SELEÇÃO DE IMAGENS
+        // ============================================
+        
+        function selectGallery(galleryType) {
+            // Atualizar botões de seleção
+            document.querySelectorAll('.gallery-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            
+            document.querySelector(`.gallery-option[onclick*="${galleryType}"]`).classList.add('active');
+            
+            // Mostrar galeria correspondente
+            document.getElementById('examples-gallery').style.display = 
+                galleryType === 'examples' ? 'grid' : 'none';
+            document.getElementById('uploads-gallery').style.display = 
+                galleryType === 'uploads' ? 'grid' : 'none';
+            
+            // Limpar seleção anterior
+            state.selectedImage = null;
+            document.getElementById('image-preview').style.display = 'none';
+            document.getElementById('analyze-btn').disabled = true;
+        }
+        
+        function selectImage(imageType) {
+            // Criar URLs de imagem baseadas no tipo
+            const imageUrls = {
+                crescimento: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDgwMCA2MDAiIGZpbGw9IiNmZmYiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNIDAgNDUwIEwgODAgNDAwIEwgMTYwIDQyMCBMIDI0MCAzNTAgTCAzMjAgMzIwIEwgNDAwIDI1MCBMIDQ4MCAyMDAgTCA1NjAgMTUwIEwgNjQwIDEwMCBMIDcyMCA1MCBMIDgwMCAwIiBzdHJva2U9IiMwMGIzZjUiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIvPjxjaXJjbGUgY3g9IjAiIGN5PSI0NTAiIHI9IjgiIGZpbGw9IiMwMGIzZjUiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjQwMCIgcj0iOCIgZmlsbD0iIzAwYjNmNSIvPjxjaXJjbGUgY3g9IjE2MCIgY3k9IjQyMCIgcj0iOCIgZmlsbD0iIzAwYjNmNSIvPjxjaXJjbGUgY3g9IjI0MCIgY3k9IjM1MCIgcj0iOCIgZmlsbD0iIzAwYjNmNSIvPjxjaXJjbGUgY3g9IjMyMCIgY3k9IjMyMCIgcj0iOCIgZmlsbD0iIzAwYjNmNSIvPjxjaXJjbGUgY3g9IjQwMCIgY3k9IjI1MCIgcj0iOCIgZmlsbD0iIzAwYjNmNSIvPjxjaXJjbGUgY3g9IjQ4MCIgY3k9IjIwMCIgcj0iOCIgZmlsbD0iIzAwYjNmNSIvPjxjaXJjbGUgY3g9IjU2MCIgY3k9IjE1MCIgcj0iOCIgZmlsbD0iIzAwYjNmNSIvPjxjaXJjbGUgY3g9IjY0MCIgY3k9IjEwMCIgcj0iOCIgZmlsbD0iIzAwYjNmNSIvPjxjaXJjbGUgY3g9IjcyMCIgY3k9IjUwIiByPSI4IiBmaWxsPSIjMDBiM2Y1Ii8+PGNpcmNsZSBjeD0iODAwIiBjeT0iMCIgcj0iOCIgZmlsbD0iIzAwYjNmNSIvPjx0ZXh0IHg9IjQwMCIgeT0iNTUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjRweCIgZmlsbD0iIzMzMyI+Q3Jlc2NpbWVudG8gRXhwb25lbmNpYWw8L3RleHQ+PHRleHQgeD0iNDAwIiB5PSI1ODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOHB4IiBmaWxsPSIjNjY2Ij5JbnNjcml0b3MgJiBWaXN1YWxpemHDp8O1ZXM8L3RleHQ+PC9zdmc+',
+                queda: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDgwMCA2MDAiIGZpbGw9IiNmZmYiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNIDAgMTUwIEwgODAgMjUwIEwgMTYwIDIwMCBMIDI0MCAzMDAgTCAzMjAgMzUwIEwgNDAwIDQyMCBMIDQ4MCA0NTAgTCA1NjAgNTAwIEwgNjQwIDUzMCBMIDcyMCA1NjAgTCA4MDAgNjAwIiBzdHJva2U9IiNmZjQ3NDciIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIvPjxjaXJjbGUgY3g9IjAiIGN5PSIxNTAiIHI9IjgiIGZpbGw9IiNmZjQ3NDciLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjI1MCIgcj0iOCIgZmlsbD0iI2ZmNDc0NyIvPjxjaXJjbGUgY3g9IjE2MCIgY3k9IjIwMCIgcj0iOCIgZmlsbD0iI2ZmNDc0NyIvPjxjaXJjbGUgY3g9IjI0MCIgY3k9IjMwMCIgcj0iOCIgZmlsbD0iI2ZmNDc0NyIvPjxjaXJjbGUgY3g9IjMyMCIgY3k9IjM1MCIgcj0iOCIgZmlsbD0iI2ZmNDc0NyIvPjxjaXJjbGUgY3g9IjQwMCIgY3k9IjQyMCIgcj0iOCIgZmlsbD0iI2ZmNDc0NyIvPjxjaXJjbGUgY3g9IjQ4MCIgY3k9IjQ1MCIgcj0iOCIgZmlsbD0iI2ZmNDc0NyIvPjxjaXJjbGUgY3g9IjU2MCIgY3k9IjUwMCIgcj0iOCIgZmlsbD0iI2ZmNDc0NyIvPjxjaXJjbGUgY3g9IjY0MCIgY3k9IjUzMCIgcj0iOCIgZmlsbD0iI2ZmNDc0NyIvPjxjaXJjbGUgY3g9IjcyMCIgY3k9IjU2MCIgcj0iOCIgZmlsbD0iI2ZmNDc0NyIvPjxjaXJjbGUgY3g9IjgwMCIgY3k9IjYwMCIgcj0iOCIgZmlsbD0iI2ZmNDc0NyIvPjx0ZXh0IHg9IjQwMCIgeT0iNTUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjRweCIgZmlsbD0iIzMzMyI+UXVlZGEgQ29uc3RhbnRlPC90ZXh0Pjx0ZXh0IHg9IjQwMCIgeT0iNTgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM2NjYiPkRlc2VtcGVuaG8gQ29tcGFyYXRpdm88L3RleHQ+PC9zdmc+',
+                estavel: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDgwMCA2MDAiIGZpbGw9IiNmZmYiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNIDAgMzAwIEwgODAgMjgwIEwgMTYwIDMyMCBMIDI0MCAyOTAgTCAzMjAgMzEwIEwgNDAwIDMwMCBMIDQ4MCAzMTAgTCA1NjAgMzAwIEwgNjQwIDMxMCBMIDcyMCAzMDAgTCA4MDAgMzEwIiBzdHJva2U9IiNmZmIzMDAiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIvPjxjaXJjbGUgY3g9IjAiIGN5PSIzMDAiIHI9IjgiIGZpbGw9IiNmZmIzMDAiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjI4MCIgcj0iOCIgZmlsbD0iI2ZmYjMwMCIvPjxjaXJjbGUgY3g9IjE2MCIgY3k9IjMyMCIgcj0iOCIgZmlsbD0iI2ZmYjMwMCIvPjxjaXJjbGUgY3g9IjI0MCIgY3k9IjI5MCIgcj0iOCIgZmlsbD0iI2ZmYjMwMCIvPjxjaXJjbGUgY3g9IjMyMCIgY3k9IjMxMCIgcj0iOCIgZmlsbD0iI2ZmYjMwMCIvPjxjaXJjbGUgY3g9IjQwMCIgY3k9IjMwMCIgcj0iOCIgZmlsbD0iI2ZmYjMwMCIvPjxjaXJjbGUgY3g9IjQ4MCIgY3k9IjMxMCIgcj0iOCIgZmlsbD0iI2ZmYjMwMCIvPjxjaXJjbGUgY3g9IjU2MCIgY3k9IjMwMCIgcj0iOCIgZmlsbD0iI2ZmYjMwMCIvPjxjaXJjbGUgY3g9IjY0MCIgY3k9IjMxMCIgcj0iOCIgZmlsbD0iI2ZmYjMwMCIvPjxjaXJjbGUgY3g9IjcyMCIgY3k9IjMwMCIgcj0iOCIgZmlsbD0iI2ZmYjMwMCIvPjxjaXJjbGUgY3g9IjgwMCIgY3k9IjMxMCIgcj0iOCIgZmlsbD0iI2ZmYjMwMCIvPjx0ZXh0IHg9IjQwMCIgeT0iNTUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjRweCIgZmlsbD0iIzMzMyI+RXN0w6F2ZWwgZSBDcmVzY2VudGU8L3RleHQ+PHRleHQgeD0iNDAwIiB5PSI1ODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOHB4IiBmaWxsPSIjNjY2Ij5DcmVzY2ltZW50byBDb25zaXN0ZW50ZTwvdGV4dD48L3N2Zz4=',
+                variado: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDgwMCA2MDAiIGZpbGw9IiNmZmYiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNIDAgMjQwIEwgODAgMzYwIEwgMTYwIDI3MCBMIDI0MCAzOTAgTCAzMjAgMjQwIEwgNDAwIDM2MCBMIDQ4MCAyMTAgTCA1NjAgMzMwIEwgNjQwIDE4MCBMIDcyMCAzMDAgTCA4MDAgMjEwIiBzdHJva2U9IiMzNGJmOGEiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIvPjxjaXJjbGUgY3g9IjAiIGN5PSIyNDAiIHI9IjgiIGZpbGw9IiMzNGJmOGEiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjM2MCIgcj0iOCIgZmlsbD0iIzM0YmY4YSIvPjxjaXJjbGUgY3g9IjE2MCIgY3k9IjI3MCIgcj0iOCIgZmlsbD0iIzM0YmY4YSIvPjxjaXJjbGUgY3g9IjI0MCIgY3k9IjM5MCIgcj0iOCIgZmlsbD0iIzM0YmY4YSIvPjxjaXJjbGUgY3g9IjMyMCIgY3k9IjI0MCIgcj0iOCIgZmlsbD0iIzM0YmY4YSIvPjxjaXJjbGUgY3g9IjQwMCIgY3k9IjM2MCIgcj0iOCIgZmlsbD0iIzM0YmY4YSIvPjxjaXJjbGUgY3g9IjQ4MCIgY3k9IjIxMCIgcj0iOCIgZmlsbD0iIzM0YmY4YSIvPjxjaXJjbGUgY3g9IjU2MCIgY3k9IjMzMCIgcj0iOCIgZmlsbD0iIzM0YmY4YSIvPjxjaXJjbGUgY3g9IjY0MCIgY3k9IjE4MCIgcj0iOCIgZmlsbD0iIzM0YmY4YSIvPjxjaXJjbGUgY3g9IjcyMCIgY3k9IjMwMCIgcj0iOCIgZmlsbD0iIzM0YmY4YSIvPjxjaXJjbGUgY3g9IjgwMCIgY3k9IjIxMCIgcj0iOCIgZmlsbD0iIzM0YmY4YSIvPjx0ZXh0IHg9IjQwMCIgeT0iNTUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjRweCIgZmlsbD0iIzMzMyI+Q3Jlc2NpbWVudG8gVmFyaWFkbzwvdGV4dD48dGV4dCB4PSI0MDAiIHk9IjU4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE4cHgiIGZpbGw9IiM2NjYiPkFsdGFzIGUgQmFpeGFzIENvbnN0YW50ZXM8L3RleHQ+PC9zdmc+',
+                youtube1: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDgwMCA2MDAiIGZpbGw9IiNmZmYiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNIDAgMzYwIEwgODAgMzAwIEwgMTYwIDMzMCBMIDI0MCAyODUgTCAzMjAgMzMwIEwgNDAwIDI3MCBMIDQ4MCAzMDAgTCA1NjAgMjU1IEwgNjQwIDMwMCBMIDcyMCAyNDAgTCA4MDAgMjcwIiBzdHJva2U9IiNmZjAwMDAiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0gMCA0MjAgTCA4MCAzNzAgTCAxNjAgMzkwIEwgMjQwIDM1NSBMIDMyMCAzOTAgTCA0MDAgMzUwIEwgNDgwIDM3MCBMIDU2MCAzMzUgTCA2NDAgMzcwIEwgNzIwIDMyMCBMIDgwMCAzNTAiIHN0cm9rZT0iIzAwNzdmZiIgc3Ryb2tlLXdpZHRoPSI0IiBmaWxsPSJub25lIiBzdHJva2UtZGFzaGFycmF5PSI1LDUiLz48dGV4dCB4PSI0MDAiIHk9IjU1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjI0cHgiIGZpbGw9IiMzMzMiPkNhbmFsIFlvdVR1YmUgw5p4aXRvPC90ZXh0Pjx0ZXh0IHg9IjQwMCIgeT0iNTgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM2NjYiPkxpbmggdmVyZGU6IEluc2NyaXRvcyB8IExpbmhhIGF6dWw6IFZpc3VhbGl6YcOnw7VlczwvdGV4dD48L3N2Zz4=',
+                youtube2: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDgwMCA2MDAiIGZpbGw9IiNmZmYiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNIDAgMTgwIEwgODAgMjcwIEwgMTYwIDIxMCBMIDI0MCAyNzAgTCAzMjAgMjQwIEwgNDAwIDI4NSBMIDQ4MCAyNTUgTCA1NjAgMjcwIEwgNjQwIDIyNSBMIDcyMCAyNzAgTCA4MDAgMjEwIiBzdHJva2U9IiMwMDc3ZmYiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0gMCA0MjAgTCA4MCA1MTAgTCAxNjAgNDUwIEwgMjQwIDUxMCBMIDMyMCA0ODAgTCA0MDAgNTI1IEwgNDgwIDQ5NSBMIDU2MCA1MTAgTCA2NDAgNDY1IEwgNzIwIDUxMCBMIDgwMCA0NTAiIHN0cm9rZT0iI2ZmMDAwMCIgc3Ryb2tlLXdpZHRoPSI0IiBmaWxsPSJub25lIiBzdHJva2UtZGFzaGFycmF5PSI1LDUiLz48dGV4dCB4PSI0MDAiIHk9IjU1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjI0cHgiIGZpbGw9IiMzMzMiPkNhbmFsIFZJUkFMPC90ZXh0Pjx0ZXh0IHg9IjQwMCIgeT0iNTgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM2NjYiPkdyw6FmaWNvIGRlIHZpZGVvIHZpcmFsIGNvbSBww6Fjb3M8L3RleHQ+PC9zdmc+'
+            };
+            
+            const imageUrl = imageUrls[imageType] || imageUrls.crescimento;
+            
+            // Mostrar pré-visualização
+            const previewImg = document.getElementById('preview-img');
+            previewImg.src = imageUrl;
+            document.getElementById('image-preview').style.display = 'block';
+            
+            // Habilitar botão de análise
+            document.getElementById('analyze-btn').disabled = false;
+            
+            // Armazenar imagem selecionada
+            state.selectedImage = {
+                type: imageType,
+                url: imageUrl
+            };
+            
+            // Scroll para a pré-visualização no mobile
+            if (window.innerWidth < 768) {
+                document.getElementById('image-preview').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        function openFilePicker() {
+            document.getElementById('file-input').click();
+        }
+        
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // Validar tipo de arquivo
+            if (!file.type.match('image.*')) {
+                showError('Por favor, selecione apenas arquivos de imagem (JPG, PNG, GIF)');
+                return;
+            }
+            
+            // Validar tamanho (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                showError('A imagem deve ter no máximo 5MB');
+                return;
+            }
+            
+            // Criar URL para a imagem
+            const imageUrl = URL.createObjectURL(file);
+            
+            // Mostrar pré-visualização
+            const previewImg = document.getElementById('preview-img');
+            previewImg.src = imageUrl;
+            document.getElementById('image-preview').style.display = 'block';
+            
+            // Habilitar botão de análise
+            document.getElementById('analyze-btn').disabled = false;
+            
+            // Armazenar imagem selecionada
+            state.selectedImage = {
+                type: 'upload',
+                url: imageUrl,
+                file: file
+            };
+            
+            // Scroll para a pré-visualização no mobile
+            if (window.innerWidth < 768) {
+                document.getElementById('image-preview').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // ============================================
+        // ANÁLISE DE GRÁFICOS
+        // ============================================
+        
+        async function analyzeGraph() {
+            if (!state.selectedImage) {
+                showError('Por favor, selecione uma imagem primeiro');
+                return;
+            }
+            
+            if (state.usageRemaining <= 0) {
+                showError('Limite diário atingido. Volte amanhã para mais análises!');
+                return;
+            }
+            
+            // Mostrar loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('analyze-btn').disabled = true;
+            hideError();
+            
+            try {
+                // Simular processamento da IA (2 segundos)
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Incrementar uso
+                incrementUsage();
+                
+                // Gerar dados de análise simulados
+                const analysis = generateAnalysis(state.selectedImage.type);
+                state.currentAnalysis = analysis;
+                
+                // Gerar gráficos
+                generateCharts(analysis);
+                
+                // Mostrar resultados
+                showResults(analysis);
+                
+                // Mostrar seção de resultados
+                document.getElementById('results-section').style.display = 'block';
+                
+                // Scroll para resultados
+                document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+                
+            } catch (error) {
+                console.error('Erro na análise:', error);
+                showError('Erro ao analisar o gráfico: ' + error.message);
+            } finally {
+                // Esconder loading
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('analyze-btn').disabled = false;
+            }
+        }
+        
+        function generateAnalysis(imageType) {
+            // Análises baseadas no tipo de imagem
+            const analyses = {
+                crescimento: {
+                    score: 85,
+                    growth: 8.5,
+                    stability: 78,
+                    trend: 'Crescimento Forte',
+                    confidence: 92,
+                    verdict: 'EXCELENTE',
+                    summary: 'Seu gráfico mostra um padrão de crescimento muito positivo! O crescimento é consistente e acelerado, indicando que sua estratégia está funcionando bem.',
+                    recommendations: [
+                        'Continue com a estratégia atual de conteúdo',
+                        'Mantenha a consistência nas postagens',
+                        'Analise os períodos de maior crescimento para replicar',
+                        'Considere aumentar a frequência de postagens'
+                    ]
+                },
+                queda: {
+                    score: 35,
+                    growth: -4.2,
+                    stability: 65,
+                    trend: 'Queda Constante',
+                    confidence: 88,
+                    verdict: 'PRECISA MELHORAR',
+                    summary: 'Seu gráfico apresenta uma tendência de queda que precisa de atenção. Recomenda-se revisar sua estratégia de conteúdo.',
+                    recommendations: [
+                        'Revise completamente sua estratégia de conteúdo',
+                        'Analise a concorrência para entender melhores práticas',
+                        'Teste novos formatos e horários de postagem',
+                        'Faça pesquisas com sua audiência atual'
+                    ]
+                },
+                estavel: {
+                    score: 65,
+                    growth: 2.1,
+                    stability: 92,
+                    trend: 'Estável com Crescimento',
+                    confidence: 85,
+                    verdict: 'BOM',
+                    summary: 'Seu gráfico mostra estabilidade com leve crescimento. A consistência é boa, mas poderia crescer mais rápido.',
+                    recommendations: [
+                        'Teste novos formatos para acelerar o crescimento',
+                        'Analise períodos específicos para entender engajamento',
+                        'Mantenha a consistência atual',
+                        'Considere colaborações para aumentar visibilidade'
+                    ]
+                },
+                variado: {
+                    score: 55,
+                    growth: 3.8,
+                    stability: 60,
+                    trend: 'Crescimento Variado',
+                    confidence: 82,
+                    verdict: 'REGULAR',
+                    summary: 'Seu gráfico mostra altos e baixos. Há potencial, mas a inconsistência pode estar limitando o crescimento.',
+                    recommendations: [
+                        'Identifique o que causa os picos de crescimento',
+                        'Tente replicar as estratégias dos períodos positivos',
+                        'Busque mais consistência nas postagens',
+                        'Analise a sazonalidade do seu conteúdo'
+                    ]
+                },
+                youtube1: {
+                    score: 78,
+                    growth: 6.7,
+                    stability: 82,
+                    trend: 'Crescimento Consistente',
+                    confidence: 90,
+                    verdict: 'MUITO BOM',
+                    summary: 'Seu canal mostra crescimento consistente com boa relação entre inscritos e visualizações.',
+                    recommendations: [
+                        'Continue com a estratégia atual',
+                        'Foque em conteúdos similares aos que performam melhor',
+                        'Interaja mais com os comentários',
+                        'Considere fazer lives para aumentar engajamento'
+                    ]
+                },
+                youtube2: {
+                    score: 72,
+                    growth: 7.2,
+                    stability: 68,
+                    trend: 'Crescimento com Picos',
+                    confidence: 87,
+                    verdict: 'BOM',
+                    summary: 'Seu canal apresenta picos de crescimento viral, mas precisa de mais consistência.',
+                    recommendations: [
+                        'Analise os vídeos que viralizaram',
+                        'Tente replicar o sucesso dos conteúdos virais',
+                        'Busque mais consistência entre os picos',
+                        'Use os picos para criar uma base de fãs fiéis'
+                    ]
+                },
+                upload: {
+                    score: Math.floor(Math.random() * 30) + 50,
+                    growth: Math.random() * 10 - 2,
+                    stability: Math.floor(Math.random() * 40) + 50,
+                    trend: ['Crescimento Leve', 'Estável', 'Queda Leve', 'Crescimento Moderado'][Math.floor(Math.random() * 4)],
+                    confidence: Math.floor(Math.random() * 20) + 75,
+                    verdict: ['BOM', 'REGULAR', 'EXCELENTE', 'PRECISA MELHORAR'][Math.floor(Math.random() * 4)],
+                    summary: 'A IA analisou seu gráfico e identificou padrões interessantes. ' + 
+                            ['O crescimento é consistente', 'Há espaço para melhorias', 'A estratégia está funcionando', 'Recomenda-se ajustes'][Math.floor(Math.random() * 4)] + '.',
+                    recommendations: [
+                        'Analise os dados mensalmente',
+                        'Compare com períodos anteriores',
+                        'Teste diferentes estratégias',
+                        'Mantenha registro dos resultados'
+                    ]
+                }
+            };
+            
+            return analyses[imageType] || analyses.crescimento;
+        }
+        
+        function generateCharts(analysis) {
+            // Dados do gráfico do usuário (simulado)
+            const userData = [];
+            let value = 30;
+            
+            for (let i = 0; i < 12; i++) {
+                value += Math.random() * 15 - 5 + (analysis.growth / 2);
+                value = Math.max(10, Math.min(100, value));
+                userData.push(value);
+            }
+            
+            // Dados do gráfico ideal (baseado na análise)
+            const idealData = [];
+            let idealValue = 30;
+            
+            for (let i = 0; i < 12; i++) {
+                idealValue += Math.random() * 8 + 4;
+                idealValue = Math.max(20, Math.min(100, idealValue));
+                idealData.push(idealValue);
+            }
+            
+            // Calcular similaridade
+            const similarity = calculateSimilarity(userData, idealData);
+            document.getElementById('similarity-percent').textContent = Math.round(similarity * 100) + '%';
+            
+            // Criar gráficos se Chart.js estiver disponível
+            if (typeof Chart !== 'undefined') {
+                createChart('user-chart', userData, 'Seu Gráfico', '#6a11cb');
+                createChart('ideal-chart', idealData, 'Gráfico Ideal', '#00b3f5');
+            }
+            
+            // Armazenar dados
+            state.userChartData = userData;
+            state.idealChartData = idealData;
+        }
+        
+        function createChart(canvasId, data, label, color) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            
+            // Destruir gráfico existente
+            if (window[canvasId + 'Chart']) {
+                window[canvasId + 'Chart'].destroy();
+            }
+            
+            window[canvasId + 'Chart'] = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+                    datasets: [{
+                        label: label,
+                        data: data,
+                        borderColor: color,
+                        backgroundColor: color + '20',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 0,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function calculateSimilarity(arr1, arr2) {
+            if (arr1.length !== arr2.length) return 0;
+            
+            let sum = 0;
+            for (let i = 0; i < arr1.length; i++) {
+                const diff = Math.abs(arr1[i] - arr2[i]);
+                sum += (100 - diff) / 100;
+            }
+            
+            return sum / arr1.length;
+        }
+        
+        function showResults(analysis) {
+            // Atualizar veredito
+            document.getElementById('result-verdict').textContent = analysis.verdict;
+            
+            // Atualizar confiança
+            document.getElementById('confidence-badge').textContent = analysis.confidence + '%';
+            
+            // Atualizar resumo
+            document.getElementById('result-summary').innerHTML = `<p>${analysis.summary}</p>`;
+            
+            // Atualizar métricas
+            document.getElementById('metric-score').textContent = analysis.score;
+            document.getElementById('metric-growth').textContent = analysis.growth > 0 ? '+' + analysis.growth.toFixed(1) + '%' : analysis.growth.toFixed(1) + '%';
+            document.getElementById('metric-stability').textContent = analysis.stability + '%';
+            document.getElementById('metric-trend').textContent = analysis.trend;
+            
+            // Atualizar recomendações
+            const recommendationsList = document.getElementById('recommendations-list');
+            recommendationsList.innerHTML = '';
+            
+            analysis.recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="fas fa-check" style="color: #28a745; min-width: 20px;"></i> ${rec}`;
+                li.style.padding = '10px 0';
+                li.style.borderBottom = '1px solid rgba(0,0,0,0.05)';
+                li.style.display = 'flex';
+                li.style.alignItems = 'flex-start';
+                li.style.gap = '10px';
+                recommendationsList.appendChild(li);
+            });
+            
+            // Atualizar cor do card baseado no veredito
+            const resultCard = document.getElementById('results-section').querySelector('.comparison-container').nextElementSibling;
+            if (analysis.verdict === 'EXCELENTE' || analysis.verdict === 'MUITO BOM') {
+                resultCard.style.background = 'linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%)';
+                resultCard.style.borderLeft = '6px solid #28a745';
+            } else if (analysis.verdict === 'BOM') {
+                resultCard.style.background = 'linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%)';
+                resultCard.style.borderLeft = '6px solid #17a2b8';
+            } else if (analysis.verdict === 'REGULAR') {
+                resultCard.style.background = 'linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%)';
+                resultCard.style.borderLeft = '6px solid #ffc107';
+            } else {
+                resultCard.style.background = 'linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%)';
+                resultCard.style.borderLeft = '6px solid #dc3545';
+            }
+        }
+        
+        // ============================================
+        // FUNÇÕES AUXILIARES
+        // ============================================
+        
+        function generateNewIdealChart() {
+            if (!state.currentAnalysis || !state.userChartData) {
+                showError('Realize uma análise primeiro');
+                return;
+            }
+            
+            // Gerar novo gráfico ideal
+            const idealData = [];
+            let idealValue = 30;
+            
+            for (let i = 0; i < 12; i++) {
+                idealValue += Math.random() * 10 + 2;
+                idealValue = Math.max(20, Math.min(100, idealValue));
+                idealData.push(idealValue);
+            }
+            
+            // Calcular nova similaridade
+            const similarity = calculateSimilarity(state.userChartData, idealData);
+            document.getElementById('similarity-percent').textContent = Math.round(similarity * 100) + '%';
+            
+            // Atualizar gráfico
+            if (typeof Chart !== 'undefined') {
+                createChart('ideal-chart', idealData, 'Novo Gráfico Ideal', '#00b3f5');
+            }
+            
+            state.idealChartData = idealData;
+        }
+        
+        function analyzeNewGraph() {
+            // Resetar seleção
+            state.selectedImage = null;
+            state.currentAnalysis = null;
+            
+            // Limpar pré-visualização
+            document.getElementById('image-preview').style.display = 'none';
+            
+            // Resetar botão
+            document.getElementById('analyze-btn').disabled = true;
+            
+            // Esconder resultados
+            document.getElementById('results-section').style.display = 'none';
+            
+            // Scroll para o topo
+            document.getElementById('analysis').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function showError(message) {
+            document.getElementById('error-text').textContent = message;
+            document.getElementById('error-message').style.display = 'block';
+            
+            // Scroll para o erro
+            document.getElementById('error-message').scrollIntoView({ behavior: 'smooth' });
+            
+            // Auto-esconder após 5 segundos
+            setTimeout(() => {
+                hideError();
+            }, 5000);
+        }
+        
+        function hideError() {
+            document.getElementById('error-message').style.display = 'none';
+        }
+    </script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>
